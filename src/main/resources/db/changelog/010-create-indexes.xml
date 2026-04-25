@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="010-create-indexes" author="erezer">
+
+        <!-- products: composite index for catalog listing queries -->
+        <createIndex tableName="products" indexName="idx_products_category_status_created">
+            <column name="category_id"/>
+            <column name="status"/>
+            <column name="created_at" descending="true"/>
+        </createIndex>
+
+        <!-- product_variants: composite index for variant lookups -->
+        <createIndex tableName="product_variants" indexName="idx_variants_product_active">
+            <column name="product_id"/>
+            <column name="is_active"/>
+        </createIndex>
+
+        <!-- categories: unique slug already created in 003; add parent_id index -->
+        <!-- (already created in 003-create-categories.xml) -->
+
+        <!-- discount_rules: resolution query indexes -->
+        <createIndex tableName="discount_rules" indexName="idx_discount_rules_scope_active_dates">
+            <column name="scope"/>
+            <column name="is_active"/>
+            <column name="start_date"/>
+            <column name="end_date"/>
+        </createIndex>
+
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_discount_rules_product_id
+            ON discount_rules (product_id)
+            WHERE scope = 'PRODUCT';
+
+            CREATE INDEX IF NOT EXISTS idx_discount_rules_category_id
+            ON discount_rules (category_id)
+            WHERE scope = 'CATEGORY';
+        </sql>
+
+        <!-- Full-text search GIN index on products -->
+        <sql>
+            CREATE INDEX IF NOT EXISTS idx_products_search_vector
+            ON products USING GIN (search_vector);
+        </sql>
+
+    </changeSet>
+
+</databaseChangeLog>

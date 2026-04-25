@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="006-create-product-images" author="erezer">
+        <createTable tableName="product_images">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="variant_id" type="UUID"/>
+            <column name="image_url" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alt_text" type="VARCHAR(255)"/>
+            <column name="sort_order" type="INTEGER" defaultValueNumeric="0"/>
+            <column name="is_primary" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="product_images" baseColumnNames="product_id"
+                referencedTableName="products" referencedColumnNames="id"
+                constraintName="fk_images_product"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="product_images" baseColumnNames="variant_id"
+                referencedTableName="product_variants" referencedColumnNames="id"
+                constraintName="fk_images_variant"
+                onDelete="SET NULL"/>
+    </changeSet>
+
+</databaseChangeLog>
